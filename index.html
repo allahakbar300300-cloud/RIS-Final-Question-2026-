@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#04080f">
+<meta name="description" content="Radiology informatics quiz: DICOM, 2-D imaging, RIS, HL7 MWL and MPPS, computed radiography and revision. Designed By Ahmed Yasser.">
+<title>Radiology Informatics Quiz</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#04080f; --bg2:#071425; --ink:#e9f5fb; --mut:#8ea7bb; --dim:#5d7488;
+  --cy:#22d3ee; --cy2:#a5f3fc; --cy3:#0e7490;
+  --gr:#10b981; --gr2:#6ee7b7; --rd:#ef4444; --rd2:#fca5a5; --am:#fbbf24;
+  --line:rgba(103,232,249,.16); --line2:rgba(103,232,249,.30);
+  --card:rgba(9,19,33,.74); --card2:rgba(13,26,43,.86);
+  --r:20px;
+  --font: ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans Arabic","Noto Sans",sans-serif;
+}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  min-height:100dvh;font-family:var(--font);color:var(--ink);
+  background:var(--bg);overflow-x:hidden;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom));
+  line-height:1.55;
+}
+[hidden]{display:none!important}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
+h1,h2,h3,p{margin:0}
+::selection{background:rgba(34,211,238,.28)}
+
+/* ============ background scene ============ */
+.scene{position:fixed;inset:0;z-index:-2;overflow:hidden;background:
+  radial-gradient(120% 80% at 50% -10%,#0b2237 0%,#071426 42%,#04080f 100%);}
+.scene .grid{position:absolute;inset:-40% -10%;
+  background-image:linear-gradient(rgba(34,211,238,.075) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(34,211,238,.075) 1px,transparent 1px);
+  background-size:38px 38px;
+  transform:perspective(560px) rotateX(58deg) translateZ(0);
+  transform-origin:50% 0%;
+  animation:gridDrift 22s linear infinite;
+  mask-image:radial-gradient(75% 62% at 50% 22%,#000 0%,rgba(0,0,0,.55) 45%,transparent 78%);
+  -webkit-mask-image:radial-gradient(75% 62% at 50% 22%,#000 0%,rgba(0,0,0,.55) 45%,transparent 78%);
+}
+@keyframes gridDrift{from{background-position:0 0,0 0}to{background-position:0 76px,76px 0}}
+.orb{position:absolute;border-radius:50%;filter:blur(46px);opacity:.5;will-change:transform}
+.orb1{width:340px;height:340px;left:-90px;top:-70px;background:radial-gradient(circle,#0e7490,transparent 68%);animation:drift1 19s ease-in-out infinite}
+.orb2{width:300px;height:300px;right:-110px;top:22%;background:radial-gradient(circle,#155e75,transparent 70%);animation:drift2 24s ease-in-out infinite}
+.orb3{width:280px;height:280px;left:8%;bottom:-120px;background:radial-gradient(circle,#0f766e,transparent 72%);animation:drift3 28s ease-in-out infinite}
+@keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(60px,50px,0) scale(1.16)}}
+@keyframes drift2{0%,100%{transform:translate3d(0,0,0) scale(1.06)}50%{transform:translate3d(-70px,70px,0) scale(.9)}}
+@keyframes drift3{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(50px,-60px,0) scale(1.12)}}
+.scene .sweep{position:absolute;left:50%;top:-30%;width:190vmax;height:190vmax;margin-left:-95vmax;
+  background:conic-gradient(from 0deg,rgba(34,211,238,.10),transparent 16%,transparent 50%,rgba(34,211,238,.09) 66%,transparent 82%);
+  animation:spinSlow 34s linear infinite;opacity:.34;transform-origin:50% 50%}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+.scene .vig{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,transparent 40%,rgba(2,6,12,.72) 100%)}
+#fx{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.spark{position:absolute;width:7px;height:7px;border-radius:50%;
+  background:radial-gradient(circle,#e0fbff,#22d3ee 60%,rgba(34,211,238,0) 72%);
+  animation:sparkFly var(--d,900ms) cubic-bezier(.15,.7,.25,1) forwards;opacity:0}
+.spark.g{background:radial-gradient(circle,#eafff5,#10b981 60%,rgba(16,185,129,0) 72%)}
+.spark.dust{width:4px;height:4px;animation:sparkDust var(--d,700ms) ease-out forwards}
+@keyframes sparkFly{
+  0%{opacity:1;transform:translate(0,0) scale(1)}
+  70%{opacity:.85}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}
+}
+@keyframes sparkDust{0%{opacity:.9;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.1)}}
+
+/* floating motes that drift across the whole page */
+.mote{position:absolute;border-radius:50%;background:rgba(103,232,249,.5);
+  box-shadow:0 0 8px rgba(34,211,238,.65);animation:moteRise linear infinite}
+@keyframes moteRise{
+  0%{transform:translate3d(0,20px,0) scale(.6);opacity:0}
+  12%{opacity:.85}
+  80%{opacity:.5}
+  100%{transform:translate3d(var(--mx,10px),-115vh,0) scale(1.1);opacity:0}
+}
+
+/* ============ header ============ */
+.sticky{position:sticky;top:0;z-index:30;padding:8px 12px 0;
+  background:linear-gradient(180deg,rgba(4,9,17,.94),rgba(4,9,17,.72) 70%,rgba(4,9,17,0));
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.bar{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:999px;
+  font-size:.72rem;font-weight:700;letter-spacing:.01em;border:1px solid var(--line);
+  background:rgba(11,24,40,.8);animation:popIn .42s cubic-bezier(.2,1.3,.4,1) both}
+.pill.q{color:var(--cy2);border-color:rgba(34,211,238,.34)}
+.pill.c{color:var(--gr2);border-color:rgba(16,185,129,.34)}
+.pill.w{color:var(--rd2);border-color:rgba(239,68,68,.3)}
+.combo{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:999px;
+  font-size:.72rem;font-weight:800;color:#3a1c00;
+  background:linear-gradient(135deg,#fde68a,#fbbf24 55%,#f59e0b);
+  box-shadow:0 4px 16px rgba(251,191,36,.35);transform-origin:50% 60%}
+.combo svg{width:13px;height:13px}
+.combo .cl{font-weight:700;opacity:.72;font-size:.66rem;letter-spacing:.02em}
+.combo.bump{animation:comboBump .5s cubic-bezier(.2,1.5,.35,1)}
+.combo.out{animation:comboOut .4s cubic-bezier(.5,-0.4,.8,.6) forwards}
+@keyframes comboBump{0%{transform:scale(.4) rotate(-14deg)}55%{transform:scale(1.22) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes comboOut{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-26px) scale(.55) rotate(-16deg);opacity:0}}
+.bar-right{margin-left:auto;display:flex;gap:6px}
+.iconbtn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:10px;
+  font-size:.7rem;font-weight:700;color:var(--mut);border:1px solid var(--line);
+  background:rgba(11,24,40,.75);transition:color .2s,border-color .2s,transform .15s}
+.iconbtn:active{transform:scale(.94)}
+.iconbtn svg{width:14px;height:14px}
+.iconbtn .off{display:none}
+.iconbtn[aria-pressed="false"]{color:var(--dim)}
+.iconbtn[aria-pressed="false"] .on{display:none}
+.iconbtn[aria-pressed="false"] .off{display:block}
+.prog{flex:1 0 100%;height:3px;border-radius:3px;background:rgba(103,232,249,.12);overflow:hidden;margin:7px 0 2px}
+.prog .fill{height:100%;width:0;border-radius:3px;transition:width .55s cubic-bezier(.2,.9,.2,1);
+  background:linear-gradient(90deg,#0e7490,#22d3ee 60%,#a5f3fc);
+  box-shadow:0 0 12px rgba(34,211,238,.75);position:relative}
+.prog .fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);
+  transform:translateX(-100%);animation:shimmer 2.1s ease-in-out infinite}
+@keyframes shimmer{to{transform:translateX(100%)}}
+
+main{max-width:560px;margin:0 auto;padding:4px 14px 0}
+
+/* ============ shared motion ============ */
+.rise{animation:rise .72s cubic-bezier(.16,.86,.28,1) both;animation-delay:calc(var(--i,0)*80ms)}
+.flyL{animation:flyL .68s cubic-bezier(.16,.86,.28,1) both;animation-delay:calc(var(--i,0)*70ms)}
+.flyR{animation:flyR .68s cubic-bezier(.16,.86,.28,1) both;animation-delay:calc(var(--i,0)*70ms)}
+.zoom{animation:zoomIn .6s cubic-bezier(.2,1.15,.35,1) both;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes flyL{from{opacity:0;transform:translateX(-34px) rotate(-2deg)}to{opacity:1;transform:none}}
+@keyframes flyR{from{opacity:0;transform:translateX(34px) rotate(2deg)}to{opacity:1;transform:none}}
+@keyframes zoomIn{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+@keyframes popIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+
+/* ============ start screen ============ */
+#startScreen{padding:6px 0 20px}
+.start-card{position:relative;border-radius:26px;padding:26px 16px 22px;
+  background:linear-gradient(180deg,rgba(13,28,46,.9),rgba(7,16,29,.88));
+  border:1px solid var(--line);overflow:hidden;
+  box-shadow:0 24px 60px -30px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05);
+  animation:cardIn .8s cubic-bezier(.16,.86,.28,1) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(30px) scale(.96)}to{opacity:1;transform:none}}
+.start-card::before{content:"";position:absolute;inset:0;border-radius:26px;padding:1px;
+  background:linear-gradient(160deg,rgba(103,232,249,.45),transparent 38%,transparent 62%,rgba(34,211,238,.22));
+  -webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);
+  -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.start-card::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(165,243,252,.85),transparent);
+  animation:beamSlide 4.6s ease-in-out infinite}
+@keyframes beamSlide{0%,100%{transform:translateX(-70%);opacity:.15}50%{transform:translateX(70%);opacity:.9}}
+
+.hero{position:relative;width:min(212px,60vw);margin:0 auto 6px}
+.hero::after{content:"";position:absolute;inset:12%;border-radius:50%;
+  background:radial-gradient(circle,rgba(34,211,238,.22),transparent 66%);filter:blur(14px);z-index:-1;
+  animation:haloPulse 3.6s ease-in-out infinite}
+@keyframes haloPulse{0%,100%{opacity:.55;transform:scale(.94)}50%{opacity:1;transform:scale(1.08)}}
+.gantry{display:block;width:100%;height:auto;overflow:visible}
+.ring-a{animation:spinA 26s linear infinite;transform-origin:120px 120px}
+.ring-b{animation:spinA 40s linear infinite reverse;transform-origin:120px 120px}
+.blades{animation:spinA 14s linear infinite;transform-origin:120px 120px}
+.ticks{animation:spinA 60s linear infinite reverse;transform-origin:120px 120px}
+.slice{animation:sliceFloat 5.4s ease-in-out infinite;transform-origin:120px 120px}
+.spot{animation:spotBlink 1.7s ease-in-out infinite}
+.scanbar{animation:scanDown 3.4s cubic-bezier(.5,0,.5,1) infinite}
+.bore{animation:borePulse 3.4s ease-in-out infinite;transform-origin:120px 120px}
+@keyframes spinA{to{transform:rotate(360deg)}}
+@keyframes sliceFloat{0%,100%{transform:translateY(-3px) scale(1)}50%{transform:translateY(3px) scale(1.03)}}
+@keyframes spotBlink{0%,100%{opacity:1;r:3}50%{opacity:.35}}
+@keyframes scanDown{0%{transform:translateY(0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateY(170px);opacity:0}}
+@keyframes borePulse{0%,100%{opacity:.85}50%{opacity:1}}
+
+h1.title{font-size:clamp(1.45rem,7vw,1.95rem);line-height:1.15;letter-spacing:-.02em;font-weight:800;text-align:center;
+  color:#f4fbff;text-shadow:0 0 30px rgba(34,211,238,.45),0 1px 0 rgba(0,0,0,.35)}
+h1.title .w:last-child{color:#5fe0f2;text-shadow:0 0 34px rgba(34,211,238,.7)}
+h1.title .w{display:inline-block;animation:wordIn .9s cubic-bezier(.16,.9,.24,1) both;animation-delay:calc(.12s + var(--i,0)*.1s)}
+@keyframes wordIn{from{opacity:0;transform:translateY(20px) rotateX(-55deg) scale(.9)}to{opacity:1;transform:none}}
+.subtitle{margin-top:8px;text-align:center;font-size:.72rem;color:var(--mut);letter-spacing:.04em;line-height:1.6}
+.byline{margin:14px auto 0;display:flex;align-items:center;justify-content:center;gap:8px;width:fit-content;
+  padding:6px 14px;border-radius:999px;border:1px solid rgba(251,191,36,.3);
+  background:linear-gradient(135deg,rgba(251,191,36,.14),rgba(251,191,36,.04));
+  font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:#fde68a;font-weight:700}
+.byline .name{color:#fff;font-weight:800;letter-spacing:.02em;text-transform:none;font-size:.76rem}
+.intro{margin:14px 2px 0;font-size:.82rem;color:#b6c9d8;line-height:1.72;text-align:center}
+.sec-list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:16px 0 0}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+  font-size:.66rem;font-weight:600;color:#a8c3d6;background:rgba(34,211,238,.07);
+  border:1px solid rgba(103,232,249,.16);animation:chipIn .5s cubic-bezier(.2,1.2,.4,1) both;
+  animation-delay:calc(.3s + var(--i,0)*.05s)}
+.chip b{color:var(--cy2);font-weight:800}
+@keyframes chipIn{from{opacity:0;transform:translateY(10px) scale(.85)}to{opacity:1;transform:none}}
+.count-line{margin-top:14px;text-align:center;font-size:.7rem;color:var(--dim);letter-spacing:.05em}
+.count-line b{color:var(--cy2)}
+.btn-start{position:relative;display:block;width:100%;margin-top:16px;padding:16px 20px;border-radius:16px;
+  font-size:1rem;font-weight:800;letter-spacing:.01em;color:#02141c;overflow:hidden;
+  background:linear-gradient(135deg,#a5f3fc,#22d3ee 45%,#0ea5b7);
+  box-shadow:0 14px 34px -12px rgba(34,211,238,.85),inset 0 1px 0 rgba(255,255,255,.6);
+  transition:transform .16s cubic-bezier(.2,1.4,.4,1),box-shadow .25s;
+  animation:btnPulse 3.2s ease-in-out infinite}
+.btn-start::after{content:"";position:absolute;top:0;bottom:0;width:42%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);
+  transform:translateX(-160%) skewX(-16deg);animation:btnShine 3.6s ease-in-out infinite}
+@keyframes btnShine{0%,55%{transform:translateX(-160%) skewX(-16deg)}90%,100%{transform:translateX(330%) skewX(-16deg)}}
+@keyframes btnPulse{0%,100%{box-shadow:0 14px 34px -12px rgba(34,211,238,.85),inset 0 1px 0 rgba(255,255,255,.6)}50%{box-shadow:0 18px 44px -10px rgba(34,211,238,1),inset 0 1px 0 rgba(255,255,255,.6)}}
+.btn-start:active{transform:scale(.97)}
+.hint{margin-top:12px;text-align:center;font-size:.66rem;color:var(--dim);line-height:1.65}
+
+/* ============ quiz screen ============ */
+#quizScreen{padding:8px 0 18px}
+.q-card{position:relative;border-radius:24px;padding:16px 14px 18px;
+  background:linear-gradient(180deg,rgba(13,28,46,.9),rgba(6,14,26,.92));
+  border:1px solid var(--line);overflow:hidden;
+  box-shadow:0 22px 54px -28px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.05);
+  transform-origin:50% 40%}
+.q-card.enter{animation:cardEnter .52s cubic-bezier(.16,.9,.26,1) both}
+.q-card.leaving{animation:cardLeave .3s cubic-bezier(.5,0,.85,.5) forwards}
+@keyframes cardEnter{from{opacity:0;transform:translateY(26px) scale(.965) rotateX(9deg)}to{opacity:1;transform:none}}
+@keyframes cardLeave{to{opacity:0;transform:translateY(-34px) scale(.94) rotateX(-8deg);filter:blur(6px)}}
+.q-card::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(165,243,252,.7),transparent);
+  animation:beamSlide 5.2s ease-in-out infinite}
+.q-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.sec-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:999px;
+  font-size:.63rem;font-weight:800;letter-spacing:.03em;color:var(--cy2);
+  background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.28);
+  max-width:66%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sec-tag i{width:6px;height:6px;border-radius:50%;background:var(--cy);box-shadow:0 0 8px var(--cy);
+  animation:dotPulse 1.9s ease-in-out infinite;flex:0 0 auto}
+@keyframes dotPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.75)}}
+.q-count{font-size:.63rem;font-weight:700;color:var(--dim);letter-spacing:.05em;white-space:nowrap}
+.q-text{font-size:1.02rem;line-height:1.5;font-weight:700;letter-spacing:-.005em;color:#f1f8fd;
+  animation:qTextIn .55s cubic-bezier(.16,.9,.26,1) both}
+@keyframes qTextIn{from{opacity:0;transform:translateY(12px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+
+.opts{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.opt{position:relative;display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:13px 13px 13px 11px;border-radius:15px;border:1px solid rgba(103,232,249,.15);
+  background:linear-gradient(180deg,rgba(17,33,53,.86),rgba(11,23,39,.9));
+  color:#dcecf6;font-size:.85rem;line-height:1.45;font-weight:500;
+  transition:transform .16s,border-color .2s,background .2s,box-shadow .25s,opacity .3s;
+  animation:optIn .48s cubic-bezier(.16,.9,.26,1) both;
+  animation-delay:calc(90ms + var(--i,0)*70ms)}
+@keyframes optIn{from{opacity:0;transform:translateX(30px) scale(.96)}to{opacity:1;transform:none}}
+.opt:not(:disabled):active{transform:scale(.985)}
+.opt:not(:disabled):hover{border-color:rgba(103,232,249,.4);background:linear-gradient(180deg,rgba(23,44,68,.95),rgba(13,28,46,.95))}
+.opt .badge{flex:0 0 auto;display:grid;place-items:center;width:26px;height:26px;border-radius:9px;
+  font-size:.72rem;font-weight:800;color:#9fd8e8;background:rgba(34,211,238,.12);
+  border:1px solid rgba(103,232,249,.28);transition:all .25s}
+.opt .otxt{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.opt:disabled{cursor:default}
+.opt.dim{opacity:.46;filter:saturate(.55);transform:scale(.975)}
+.opt.correct{border-color:rgba(16,185,129,.85);background:linear-gradient(180deg,rgba(16,185,129,.26),rgba(6,78,59,.34));
+  color:#eafff5;box-shadow:0 0 0 1px rgba(16,185,129,.45),0 10px 26px -12px rgba(16,185,129,.9);
+  animation:correctPop .6s cubic-bezier(.2,1.4,.35,1) both}
+.opt.correct .badge{background:var(--gr);border-color:var(--gr);color:#04241a;box-shadow:0 0 14px rgba(16,185,129,.8)}
+@keyframes correctPop{0%{transform:scale(.97)}45%{transform:scale(1.035)}100%{transform:scale(1)}}
+.opt.correct::after{content:"";position:absolute;inset:-2px;border-radius:16px;border:2px solid rgba(16,185,129,.75);
+  animation:ringOut .9s ease-out forwards;pointer-events:none}
+@keyframes ringOut{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.08)}}
+.opt.wrong{border-color:rgba(239,68,68,.8);background:linear-gradient(180deg,rgba(239,68,68,.2),rgba(76,5,5,.32));
+  color:#ffeaea;animation:wrongShake .45s cubic-bezier(.36,.07,.19,.97) both}
+.opt.wrong .badge{background:var(--rd);border-color:var(--rd);color:#2a0505}
+@keyframes wrongShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}100%{transform:none}}
+
+.feedback{position:relative;margin-top:12px;padding:13px 14px;border-radius:15px;min-height:52px;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  animation:fbIn .55s cubic-bezier(.16,.9,.26,1) both}
+.feedback.ok{background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(16,185,129,.08));
+  border:1px solid rgba(16,185,129,.55);box-shadow:0 12px 30px -16px rgba(16,185,129,.9),inset 0 1px 0 rgba(110,231,183,.25)}
+.feedback.no{background:linear-gradient(135deg,rgba(239,68,68,.2),rgba(239,68,68,.07));
+  border:1px solid rgba(239,68,68,.5);box-shadow:0 12px 30px -16px rgba(239,68,68,.85),inset 0 1px 0 rgba(252,165,165,.22)}
+@keyframes fbIn{from{opacity:0;transform:translateY(16px) scale(.96);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+.feedback::before{content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.16) 50%,transparent 80%);
+  transform:translateX(-120%);animation:fbShine 1.5s ease-out .25s both}
+@keyframes fbShine{to{transform:translateX(120%)}}
+.praise{display:block;font-size:1rem;font-weight:800;line-height:1.6;text-align:center;color:#fff;
+  text-shadow:0 2px 14px rgba(0,0,0,.45);animation:praiseIn .62s cubic-bezier(.16,1.1,.3,1) both}
+.feedback.ok .praise{color:#d9fff0}
+.feedback.no .praise{color:#ffe4e4}
+@keyframes praiseIn{0%{opacity:0;transform:translateY(14px) scale(.9) rotate(-1.5deg);filter:blur(4px)}
+  60%{opacity:1;filter:none}100%{opacity:1;transform:none}}
+
+.btn-next{display:block;width:100%;margin-top:12px;padding:14px 18px;border-radius:14px;
+  font-size:.92rem;font-weight:800;color:#02141c;
+  background:linear-gradient(135deg,#a5f3fc,#22d3ee 50%,#0891b2);
+  box-shadow:0 12px 28px -14px rgba(34,211,238,.9),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .16s;animation:rise .45s cubic-bezier(.16,.9,.26,1) both}
+.btn-next:active{transform:scale(.975)}
+
+/* scan beam that sweeps the card once per question */
+.beam{position:absolute;left:-10%;right:-10%;top:0;height:120px;pointer-events:none;opacity:0;
+  background:linear-gradient(180deg,rgba(34,211,238,0),rgba(103,232,249,.16) 55%,rgba(34,211,238,0));
+  border-bottom:1px solid rgba(165,243,252,.5);filter:blur(1px)}
+.q-card.enter .beam{animation:beamScan .85s cubic-bezier(.4,0,.5,1) both}
+@keyframes beamScan{0%{opacity:0;transform:translateY(-130px)}18%{opacity:1}85%{opacity:.9}100%{opacity:0;transform:translateY(560px)}}
+
+/* ============ results ============ */
+#resultsScreen{padding:8px 0 20px}
+.res-card{position:relative;border-radius:26px;padding:20px 15px 20px;
+  background:linear-gradient(180deg,rgba(13,28,46,.92),rgba(6,14,26,.94));
+  border:1px solid var(--line);overflow:hidden;
+  box-shadow:0 24px 60px -30px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.05);
+  animation:cardIn .7s cubic-bezier(.16,.86,.28,1) both}
+.res-card::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(165,243,252,.75),transparent);
+  animation:beamSlide 5s ease-in-out infinite}
+.res-title{font-size:1.3rem;font-weight:800;text-align:center;letter-spacing:-.01em;
+  color:#f4fbff;text-shadow:0 0 28px rgba(34,211,238,.42);
+  animation:rise .6s cubic-bezier(.16,.9,.26,1) both}
+.res-sub{margin-top:6px;text-align:center;font-size:.72rem;color:var(--mut);animation:rise .6s .06s cubic-bezier(.16,.9,.26,1) both}
+.ring{position:relative;width:158px;height:158px;margin:16px auto 0;animation:zoomIn .8s .1s cubic-bezier(.2,1.1,.35,1) both}
+.ring svg{display:block}
+.ring .rticks{stroke:rgba(103,232,249,.32);stroke-width:1.4}
+.ring .bg{fill:none;stroke:rgba(103,232,249,.14);stroke-width:11}
+.ring .fg{fill:none;stroke:url(#rg);stroke-width:11;stroke-linecap:round;
+  transform:rotate(-90deg);transform-origin:79px 79px;
+  transition:stroke-dashoffset 1.5s cubic-bezier(.2,.85,.25,1);
+  filter:drop-shadow(0 0 8px rgba(34,211,238,.75))}
+.ring .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.ring .big{font-size:2.5rem;font-weight:900;line-height:1;letter-spacing:-.03em;
+  background:linear-gradient(180deg,#fff,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ring .small{font-size:.62rem;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.res-msg{margin-top:14px;text-align:center;font-size:.82rem;color:#bcd2e0;line-height:1.6;
+  animation:rise .6s .16s cubic-bezier(.16,.9,.26,1) both}
+.res-brand{margin-top:10px;text-align:center;font-size:.66rem;letter-spacing:.07em;color:#7f97a9;text-transform:uppercase}
+.res-brand b{color:#fde68a;letter-spacing:.02em;text-transform:none;font-size:.74rem}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.stat{padding:11px 10px;border-radius:14px;text-align:center;border:1px solid var(--line);
+  background:rgba(11,24,40,.7);animation:zoomIn .55s cubic-bezier(.2,1.2,.4,1) both;
+  animation-delay:calc(.22s + var(--i,0)*.08s)}
+.stat .num{font-size:1.22rem;font-weight:900;line-height:1.1}
+.stat .lbl{font-size:.6rem;color:var(--dim);letter-spacing:.07em;text-transform:uppercase;margin-top:2px;font-weight:700}
+.stat.c .num{color:var(--gr2)}.stat.w .num{color:var(--rd2)}
+.stat.p .num{color:var(--cy2)}.stat.b .num{color:var(--am)}
+.rev-head{display:flex;align-items:center;gap:10px;margin:20px 0 10px}
+.rev-head .lbl{font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--cy2);white-space:nowrap}
+.rev-head .line{flex:1;height:1px;background:linear-gradient(90deg,rgba(103,232,249,.4),transparent)}
+.rev{display:flex;flex-direction:column;gap:8px}
+.rev-item{padding:11px 12px;border-radius:13px;border:1px solid rgba(103,232,249,.12);
+  background:rgba(9,20,34,.75);animation:flyL .5s cubic-bezier(.16,.9,.26,1) both;
+  animation-delay:calc(var(--i,0)*45ms)}
+.rev-item .rmeta{font-size:.58rem;color:var(--cy2);letter-spacing:.06em;text-transform:uppercase;font-weight:800;margin-bottom:4px}
+.rev-item .rq{font-size:.79rem;line-height:1.5;color:#e4f1f9;font-weight:600;margin-bottom:6px}
+.rev-item .ra,.rev-item .rb{display:block;font-size:.72rem;line-height:1.5;padding-left:8px;border-left:2px solid;margin-top:4px}
+.rev-item .ra{color:#ffb4b4;border-color:rgba(239,68,68,.7)}
+.rev-item .rb{color:#a7f3d0;border-color:rgba(16,185,129,.75)}
+.perfect{padding:16px;border-radius:14px;text-align:center;font-size:.82rem;font-weight:700;color:#a7f3d0;
+  background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.4);animation:zoomIn .6s cubic-bezier(.2,1.2,.4,1) both}
+.btns{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+.btn-main,.btn-ghost{display:block;width:100%;padding:14px;border-radius:14px;font-size:.9rem;font-weight:800;transition:transform .16s}
+.btn-main{color:#02141c;background:linear-gradient(135deg,#a5f3fc,#22d3ee 50%,#0891b2);
+  box-shadow:0 12px 28px -14px rgba(34,211,238,.9),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn-ghost{color:#b7cbd9;background:rgba(17,33,53,.7);border:1px solid var(--line)}
+.btn-main:active,.btn-ghost:active{transform:scale(.975)}
+
+/* ============ milestone toast ============ */
+.toast{position:fixed;left:0;right:0;top:0;z-index:50;display:flex;justify-content:center;
+  padding:calc(52px + env(safe-area-inset-top)) 14px 0;pointer-events:none}
+.toast-card{position:relative;width:100%;max-width:360px;padding:12px 16px;border-radius:18px;overflow:hidden;
+  display:flex;align-items:center;gap:12px;
+  background:linear-gradient(135deg,rgba(251,191,36,.96),rgba(245,158,11,.94));
+  box-shadow:0 18px 44px -16px rgba(251,191,36,.85),inset 0 1px 0 rgba(255,255,255,.6);
+  animation:toastIn .62s cubic-bezier(.16,1.25,.3,1) both}
+.toast.hide .toast-card{animation:toastOut .34s cubic-bezier(.5,0,.85,.5) forwards}
+@keyframes toastIn{0%{opacity:0;transform:translateY(-90px) scale(.86) rotate(-3deg)}
+  70%{opacity:1;transform:translateY(6px) scale(1.02) rotate(.6deg)}100%{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-70px) scale(.9) rotate(2deg)}}
+.toast-card .big{font-size:1.35rem;font-weight:900;color:#3a1c00;letter-spacing:-.02em;
+  animation:popIn .5s .12s cubic-bezier(.2,1.5,.4,1) both}
+.toast-card .line{flex:1;font-size:.85rem;font-weight:800;color:#3f1f00;line-height:1.5;
+  animation:flyL .5s .16s cubic-bezier(.16,.9,.26,1) both}
+.toast-card .flash{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55),transparent 70%);
+  transform:translateX(-120%);animation:fbShine 1.1s ease-out .1s both}
+.foot{max-width:560px;margin:22px auto 0;text-align:center;font-size:.62rem;letter-spacing:.09em;
+  color:#54697b;text-transform:uppercase}
+.foot b{color:#8ea7bb;letter-spacing:.02em;text-transform:none;font-size:.7rem}
+
+@media (min-width:520px){
+  .opts{gap:10px}
+  .q-text{font-size:1.1rem}
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .btns{flex-direction:row}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .scene .sweep,.scene .grid,.mote{display:none}
+}
+
+/* ============ repeat rounds ============ */
+.pill.r{color:#fde68a;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.12)}
+.pill.l{color:#bae6fd;border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.1)}
+.pill.k{color:#a7f3d0;border-color:rgba(16,185,129,.42);background:rgba(16,185,129,.1)}
+.round-note{margin:0 0 10px;padding:7px 11px;border-radius:11px;font-size:.7rem;font-weight:700;
+  color:#fde68a;background:linear-gradient(135deg,rgba(251,191,36,.16),rgba(251,191,36,.05));
+  border:1px solid rgba(251,191,36,.34);animation:roundNote 2.8s cubic-bezier(.16,.9,.26,1) both}
+@keyframes roundNote{
+  0%{opacity:0;transform:translateY(-10px) scale(.96)}
+  12%,72%{opacity:1;transform:none}
+  100%{opacity:0;transform:translateY(-8px) scale(.98)}
+}
+.btn-repeat{display:block;width:100%;margin-top:14px;padding:15px 18px;border-radius:15px;
+  font-size:.95rem;font-weight:800;color:#20140a;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#fde68a,#fbbf24 55%,#f59e0b);
+  box-shadow:0 14px 32px -14px rgba(251,191,36,.9),inset 0 1px 0 rgba(255,255,255,.55);
+  animation:zoomIn .55s .3s cubic-bezier(.2,1.2,.4,1) both, repeatGlow 3s ease-in-out infinite;
+  transition:transform .16s}
+.btn-repeat::after{content:"";position:absolute;top:0;bottom:0;width:44%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);
+  transform:translateX(-160%) skewX(-16deg);animation:btnShine 3.4s ease-in-out infinite}
+@keyframes repeatGlow{0%,100%{box-shadow:0 14px 32px -14px rgba(251,191,36,.9),inset 0 1px 0 rgba(255,255,255,.55)}
+  50%{box-shadow:0 18px 42px -12px rgba(251,191,36,1),inset 0 1px 0 rgba(255,255,255,.55)}}
+.btn-repeat:active{transform:scale(.975)}
+.btn-repeat .cnt{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;
+  background:rgba(60,32,0,.18);font-size:.85em}
+
+/* ============ finish (all clear) ============ */
+#finishScreen{padding:8px 0 20px}
+.finish-card{position:relative;border-radius:26px;padding:26px 15px 20px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(11,38,32,.92),rgba(6,14,26,.94));
+  border:1px solid rgba(16,185,129,.3);
+  box-shadow:0 24px 60px -30px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.06);
+  animation:cardIn .75s cubic-bezier(.16,.86,.28,1) both}
+.finish-card::before{content:"";position:absolute;inset:0;border-radius:26px;padding:1px;
+  background:linear-gradient(160deg,rgba(110,231,183,.6),transparent 40%,transparent 62%,rgba(16,185,129,.35));
+  -webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);
+  -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.check-wrap{position:relative;width:132px;height:132px;margin:4px auto 14px;display:grid;place-items:center;
+  animation:zoomIn .8s cubic-bezier(.2,1.15,.35,1) both}
+.check-wrap .halo{position:absolute;inset:-14%;border-radius:50%;
+  background:radial-gradient(circle,rgba(16,185,129,.35),transparent 66%);filter:blur(10px);
+  animation:haloPulse 3.2s ease-in-out infinite}
+.check-wrap .spin{position:absolute;inset:0;border-radius:50%;
+  border:2px dashed rgba(110,231,183,.55);animation:spinA 18s linear infinite}
+.check-wrap .disc{position:absolute;inset:12%;border-radius:50%;
+  background:linear-gradient(160deg,rgba(16,185,129,.95),rgba(5,120,90,.9));
+  box-shadow:0 16px 40px -16px rgba(16,185,129,.95),inset 0 2px 0 rgba(255,255,255,.35);
+  animation:zoomIn .7s .12s cubic-bezier(.2,1.4,.4,1) both}
+.check-wrap svg{position:relative;width:56px;height:56px;z-index:2}
+.check-wrap svg path{stroke:#02140f;stroke-width:4.5;fill:none;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:44;stroke-dashoffset:0;animation:drawCheck .7s .45s cubic-bezier(.2,.8,.3,1) both}
+@keyframes drawCheck{from{stroke-dashoffset:44}to{stroke-dashoffset:0}}
+.finish-title{font-size:1.45rem;font-weight:900;text-align:center;letter-spacing:-.01em;color:#ecfffa;
+  text-shadow:0 0 30px rgba(16,185,129,.55);animation:rise .6s .2s cubic-bezier(.16,.9,.26,1) both}
+.finish-sub{margin-top:8px;text-align:center;font-size:.82rem;color:#bfe6d8;line-height:1.65;
+  animation:rise .6s .28s cubic-bezier(.16,.9,.26,1) both}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.stats3 .stat .num{font-size:1.15rem}
+.stats3 .stat.g .num{color:var(--gr2)}
+.stats3 .stat.y .num{color:var(--am)}
+.stats3 .stat.c2 .num{color:var(--cy2)}
+.finish-brand{margin-top:14px;text-align:center;font-size:.66rem;letter-spacing:.07em;color:#7f97a9;text-transform:uppercase}
+.finish-brand b{color:#fde68a;letter-spacing:.02em;text-transform:none;font-size:.74rem}
+
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true">
+  <div class="sweep"></div>
+  <div class="grid"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+  <div id="motes"></div>
+  <div class="vig"></div>
+</div>
+<div id="fx" aria-hidden="true"></div>
+
+<header class="sticky">
+  <div class="bar">
+    <span class="pill q" id="pillCount" hidden>0 / 91</span>
+    <span class="pill r" id="pillRound" hidden>Round 1</span>
+    <span class="pill l" id="pillLeft" hidden>0 left</span>
+    <span class="pill k" id="pillCleared" hidden>0 cleared</span>
+    <span class="pill c" id="pillC" hidden>&#10003; 0</span>
+    <span class="pill w" id="pillW" hidden>&#10007; 0</span>
+    <span class="combo" id="comboPill" hidden aria-live="polite" title="Consecutive correct answers">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M13.5 2c.3 3.1-1.1 4.6-2.6 6.2C9.2 9.9 7.5 11.7 7.5 15a4.5 4.5 0 0 0 9 0c0-1.6-.6-2.9-1.3-4 .2 1.2-.3 2.1-1.1 2.6.3-2.9-.6-6.4-3.3-8.9.9 1.5 1.2 2.6 1.2 3.6C9.6 7.4 8.7 6 8.2 4.4 6.9 6 5.2 8.6 5.2 12.2a6.8 6.8 0 0 0 13.6 0c0-4.6-2.9-8.4-5.3-10.2z"/></svg>
+      <b id="comboNum">2</b><span class="cl">combo</span>
+    </span>
+    <span class="bar-right">
+      <button class="iconbtn" id="sndBtn" type="button" aria-pressed="true" aria-label="Sound on">
+        <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18V6L7.6 9.5H4z"/><path d="M15.8 8.7a4.6 4.6 0 0 1 0 6.6"/></svg>
+        <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18V6L7.6 9.5H4z"/><path d="M16.5 9.5l4.5 5M21 9.5l-4.5 5"/></svg>
+        <span id="sndTxt">Sound</span>
+      </button>
+      <button class="iconbtn" id="homeBtn" type="button" aria-label="Back to start" title="Back to start" hidden>&#8962;</button>
+    </span>
+    <div class="prog" id="progWrap" hidden><div class="fill" id="fill"></div></div>
+  </div>
+</header>
+
+<main>
+  <section id="startScreen">
+    <div class="start-card">
+      <div class="hero" aria-hidden="true">
+        <svg viewBox="0 0 240 240" class="gantry">
+          <defs>
+            <linearGradient id="gA" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#67e8f9"/><stop offset="55%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#0e7490"/>
+            </linearGradient>
+            <linearGradient id="gScan" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#22d3ee" stop-opacity="0"/>
+              <stop offset="50%" stop-color="#a5f3fc" stop-opacity=".95"/>
+              <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="gHalo" cx="50%" cy="50%" r="50%">
+              <stop offset="40%" stop-color="#22d3ee" stop-opacity=".16"/>
+              <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="120" cy="120" r="118" fill="url(#gHalo)"/>
+          <g class="ring-a">
+            <circle cx="120" cy="120" r="100" fill="none" stroke="url(#gA)" stroke-width="2.6" stroke-dasharray="26 14" stroke-linecap="round"/>
+          </g>
+          <g class="ring-b">
+            <circle cx="120" cy="120" r="86" fill="none" stroke="#22d3ee" stroke-width="1.1" stroke-dasharray="2 7" opacity=".55"/>
+          </g>
+          <g class="ticks" opacity=".5">
+            <circle cx="120" cy="120" r="110" fill="none" stroke="#67e8f9" stroke-width="1.6" stroke-dasharray="1.5 11" stroke-linecap="round"/>
+          </g>
+          <g class="blades" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" opacity=".7">
+            <line x1="120" y1="40" x2="120" y2="54"/>
+            <line x1="120" y1="40" x2="120" y2="54" transform="rotate(30 120 120)"/>
+            <line x1="120" y1="40" x2="120" y2="54" transform="rotate(60 120 120)"/>
+            <line x1="120" y1="40" x2="120" y2="54" transform="rotate(90 120 120)"/>
+            <line x1="120" y1="40" x2="120" y2="54" transform="rotate(120 120 120)"/>
+            <line x1="120" y1="40" x2="120" y2="54" transform="rotate(150 120 120)"/>
+            <line x1="120" y1="40" x2="120" y2="54" transform="rotate(180 120 120)"/>
+            <line x1="120" y1="40" x2="120" y2="54" transform="rotate(210 120 120)"/>
+            <line x1="120" y1="40" x2="120" y2="54" transform="rotate(240 120 120)"/>
+            <line x1="120" y1="40" x2="120" y2="54" transform="rotate(270 120 120)"/>
+            <line x1="120" y1="40" x2="120" y2="54" transform="rotate(300 120 120)"/>
+            <line x1="120" y1="40" x2="120" y2="54" transform="rotate(330 120 120)"/>
+          </g>
+          <g class="bore">
+            <circle cx="120" cy="120" r="66" fill="rgba(7,17,32,.55)" stroke="rgba(34,211,238,.55)" stroke-width="2"/>
+            <circle cx="120" cy="120" r="66" fill="none" stroke="rgba(165,243,252,.22)" stroke-width="6" opacity=".35"/>
+          </g>
+          <g class="slice">
+            <ellipse cx="120" cy="120" rx="45" ry="52" fill="rgba(226,232,240,.07)" stroke="rgba(226,232,240,.5)" stroke-width="2.4"/>
+            <ellipse cx="120" cy="120" rx="38" ry="45" fill="none" stroke="rgba(148,163,184,.35)" stroke-width="1.2"/>
+            <path d="M120 76v88" stroke="rgba(148,163,184,.35)" stroke-width="1.1"/>
+            <path d="M108 108c-4 4-4 12 0 16 3 3 8 3 11 0" fill="none" stroke="rgba(34,211,238,.6)" stroke-width="1.6"/>
+            <path d="M132 108c4 4 4 12 0 16-3 3-8 3-11 0" fill="none" stroke="rgba(34,211,238,.6)" stroke-width="1.6"/>
+            <circle class="spot" cx="136" cy="106" r="3" fill="#a5f3fc"/>
+            <path d="M96 92l-8-6M144 92l8-6" stroke="rgba(34,211,238,.4)" stroke-width="1.2" stroke-linecap="round"/>
+          </g>
+          <g class="scanbar"><rect x="20" y="30" width="200" height="2" rx="1" fill="url(#gScan)"/></g>
+        </svg>
+      </div>
+      <h1 class="title"><span class="w" style="--i:0">Radiology</span> <span class="w" style="--i:1">Informatics</span> <span class="w" style="--i:2">Quiz</span></h1>
+      <p class="subtitle">DICOM &middot; 2-D imaging &middot; RIS &middot; HL7, MWL &amp; MPPS &middot; Computed radiography &middot; Revision</p>
+      <div class="byline"><span class="by">Designed By</span><span class="name">Ahmed Yasser</span></div>
+      <p class="intro">91 multiple-choice questions from the informatics bank, one at a time. Pick an answer and you will know straight away whether it landed. Consecutive correct answers build a combo, and the ones you miss come back after the results, round after round, until every one is right.</p>
+      <div class="sec-list" id="secList"></div>
+      <p class="count-line"><b>91</b> questions &middot; 7 sections</p>
+      <button class="btn-start" id="startBtn" type="button">Start the quiz</button>
+      <p class="hint">Sound on by default, tap the speaker to mute. On a keyboard, press 1&ndash;4 or A&ndash;D to answer, Enter for the next question, and R on the results screen for the missed round.</p>
+    </div>
+  </section>
+
+  <section id="quizScreen" hidden>
+    <div class="q-card" id="qCard">
+      <div class="beam" aria-hidden="true"></div>
+      <div class="q-head">
+        <span class="sec-tag"><i aria-hidden="true"></i><span id="secTag"></span></span>
+        <span class="q-count" id="qCount"></span>
+      </div>
+      <p class="round-note" id="roundNote" hidden></p>
+      <h2 class="q-text" id="qText"></h2>
+      <div class="opts" id="opts" role="group" aria-label="Answer options"></div>
+      <div class="feedback" id="feedback" hidden aria-live="polite"></div>
+      <button class="btn-next" id="nextBtn" type="button" hidden>Next</button>
+    </div>
+  </section>
+
+  <section id="resultsScreen" hidden>
+    <div class="res-card">
+      <h2 class="res-title" id="resTitle">Run complete</h2>
+      <p class="res-sub" id="resSub"></p>
+      <div class="ring">
+        <svg width="158" height="158" viewBox="0 0 158 158" aria-hidden="true">
+          <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#0e7490"/><stop offset="100%" stop-color="#22d3ee"/>
+          </linearGradient></defs>
+          <circle class="rticks" cx="79" cy="79" r="73" fill="none" stroke-dasharray="2 8"/>
+          <circle class="bg" cx="79" cy="79" r="60"/>
+          <circle class="fg" id="ringFg" cx="79" cy="79" r="60" stroke-dasharray="377" stroke-dashoffset="377"/>
+        </svg>
+        <div class="center"><span class="big" id="resScore">0</span><span class="small">out of 91</span></div>
+      </div>
+      <p class="res-msg" id="resMsg"></p>
+      <p class="res-brand">Designed By <b>Ahmed Yasser</b></p>
+      <button class="btn-repeat" id="repeatBtn" type="button" hidden>Repeat the ones I missed <span class="cnt" id="repeatCnt">0</span></button>
+      <div class="stats">
+        <div class="stat c" style="--i:0"><div class="num" id="resC">0</div><div class="lbl">Correct</div></div>
+        <div class="stat w" style="--i:1"><div class="num" id="resW">0</div><div class="lbl">Wrong</div></div>
+        <div class="stat p" style="--i:2"><div class="num" id="resP">0%</div><div class="lbl">Score</div></div>
+        <div class="stat b" style="--i:3"><div class="num" id="resB">0</div><div class="lbl">Best combo</div></div>
+      </div>
+      <div id="reviewWrap">
+        <div class="rev-head"><span class="lbl" id="revTitle">Questions missed</span><span class="line"></span></div>
+        <div class="rev" id="review"></div>
+      </div>
+      <div class="btns">
+        <button class="btn-main" id="restartBtn" type="button">Run it again</button>
+        <button class="btn-ghost" id="homeBtn2" type="button">Back to start</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="finishScreen" hidden>
+    <div class="finish-card">
+      <div class="check-wrap" aria-hidden="true">
+        <span class="halo"></span>
+        <span class="spin"></span>
+        <span class="disc"></span>
+        <svg viewBox="0 0 32 32"><path d="M7 17.2l5.6 5.6L25 9.6"/></svg>
+      </div>
+      <h2 class="finish-title" id="finishTitle">All clear</h2>
+      <p class="finish-sub" id="finishSub"></p>
+      <div class="stats3">
+        <div class="stat g" style="--i:0"><div class="num" id="finRounds">0</div><div class="lbl">Rounds</div></div>
+        <div class="stat y" style="--i:1"><div class="num" id="finCleared">0</div><div class="lbl">Cleared</div></div>
+        <div class="stat c2" style="--i:2"><div class="num" id="finAnswers">0</div><div class="lbl">Answers</div></div>
+      </div>
+      <p class="finish-brand">Designed By <b>Ahmed Yasser</b></p>
+      <div class="btns">
+        <button class="btn-main" id="finRestart" type="button">Run the full quiz again</button>
+        <button class="btn-ghost" id="finHome" type="button">Back to start</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" hidden aria-hidden="true">
+  <div class="toast-card">
+    <span class="flash" aria-hidden="true"></span>
+    <span class="big" id="toastNum">&times;3</span>
+    <span class="line" id="toastLine" dir="rtl" lang="ar"></span>
+  </div>
+</div>
+
+<footer class="foot">Designed By <b>Ahmed Yasser</b></footer>
+
+<script>
+var BANK = [{"n": 1, "q": "What is the primary purpose of the DICOM standard?", "o": ["To improve image resolution", "To standardize medical imaging and communication", "To replace all hospital information systems", "To control imaging equipment temperature"], "c": "B", "s": "DICOM"}, {"n": 2, "q": "DICOM was established in:", "o": ["1975", "1980", "1983", "1990"], "c": "C", "s": "DICOM"}, {"n": 3, "q": "Which of the following represents the correct DICOM architecture hierarchy?", "o": ["Patient → Series → Study → Image", "Study → Patient → Series → Image", "Patient → Study → Series → Image", "Patient → Image → Study → Series"], "c": "C", "s": "DICOM"}, {"n": 4, "q": "What does SOP stand for in DICOM architecture?", "o": ["Standard Operating Procedure", "Service-Object Pair", "System of Processing", "Storage Operation Protocol"], "c": "B", "s": "DICOM"}, {"n": 5, "q": "Which of the following is an example of a DICOM Data Element?", "o": ["(0010,0010) Patient Name", "TCP/IP", "PACS", "HIS"], "c": "A", "s": "DICOM"}, {"n": 6, "q": "What is the size of the DICOM Preamble?", "o": ["4 bytes", "16 bytes", "64 bytes", "128 bytes"], "c": "D", "s": "DICOM"}, {"n": 7, "q": "Which of the following represents the DICOM Prefix?", "o": ["DATA", "DICOM", "DICM", "IMAGE"], "c": "C", "s": "DICOM"}, {"n": 8, "q": "In DICOM networking, which component requests a service?", "o": ["SCP", "SCU", "PACS", "HIS"], "c": "B", "s": "DICOM"}, {"n": 9, "q": "Which DICOM feature helps retrieve medical images without opening the image itself?", "o": ["Metadata", "Image resolution", "Digital signatures", "Data encryption"], "c": "A", "s": "DICOM"}, {"n": 10, "q": "Which of the following is considered a common challenge in DICOM implementation?", "o": ["Small image file sizes", "Unlimited network bandwidth", "Multi-vendor interoperability issues", "Absence of medical imaging devices"], "c": "C", "s": "DICOM"}, {"n": 11, "q": "A digital image is represented as:", "o": ["A continuous light signal only.", "A rectangular grid of numerical intensity values.", "A three-dimensional anatomical model.", "A chemical film."], "c": "B", "s": "2-D Image"}, {"n": 12, "q": "Which of the following represents the two dimensions of a 2-D image?", "o": ["X and Z axes.", "Y and Z axes.", "X and Y axes.", "X, Y, and Z axes."], "c": "C", "s": "2-D Image"}, {"n": 13, "q": "The smallest picture element in a digital image is called:", "o": ["Matrix.", "Pixel.", "Detector.", "Resolution."], "c": "B", "s": "2-D Image"}, {"n": 14, "q": "An image has a matrix size of 512 × 512 pixels. What is the total number of pixels?", "o": ["512.", "1,024.", "65,536.", "262,144."], "c": "D", "s": "2-D Image"}, {"n": 15, "q": "How many possible gray levels are represented by a 12-bit image?", "o": ["256.", "1,024.", "4,096.", "65,536."], "c": "C", "s": "2-D Image"}, {"n": 16, "q": "Which image quality factor describes the ability to distinguish small nearby structures?", "o": ["Brightness.", "Noise.", "Spatial resolution.", "Contrast resolution."], "c": "C", "s": "2-D Image"}, {"n": 17, "q": "Contrast resolution refers to the ability to distinguish:", "o": ["Small nearby structures.", "Subtle intensity differences.", "Image dimensions.", "The number of pixels."], "c": "B", "s": "2-D Image"}, {"n": 18, "q": "Which of the following can reduce image clarity due to unwanted random variations?", "o": ["Matrix.", "Noise.", "Brightness.", "Bit depth."], "c": "B", "s": "2-D Image"}, {"n": 19, "q": "Which imaging modality produces moving 2-D X-ray images in real time?", "o": ["Conventional X-ray radiography.", "Ultrasound.", "Fluoroscopy.", "MRI."], "c": "C", "s": "2-D Image"}, {"n": 20, "q": "One important limitation of 2-D imaging is:", "o": ["It provides complete depth information.", "It eliminates overlapping structures.", "It shows all anatomical layers separately.", "Overlapping structures may hide important details."], "c": "D", "s": "2-D Image"}, {"n": 21, "q": "What is the primary purpose of a Radiology Information System (RIS)?", "o": ["To produce medical images", "To manage radiology information and workflow", "To perform surgical procedures", "To measure blood pressure"], "c": "B", "s": "Mid Term"}, {"n": 22, "q": "Which HL7 ADT event is used to update existing patient information?", "o": ["A01", "A04", "A08", "A40"], "c": "C", "s": "Mid Term"}, {"n": 23, "q": "What is the primary key in the Study Table?", "o": ["MRN", "OrderID", "ReportID", "AccessionNumber"], "c": "D", "s": "Mid Term"}, {"n": 24, "q": "Which standard is used to transfer medical images from an imaging device to PACS?", "o": ["ADT A40", "DICOM", "PV1", "MRN"], "c": "B", "s": "Mid Term"}, {"n": 25, "q": "What is the primary role of PACS?", "o": ["Managing payroll", "Storing, retrieving and displaying medical images", "Registering admissions", "Scheduling staff leave"], "c": "B", "s": "Mid Term"}, {"n": 26, "q": "What does the MPPS status \"COMPLETED\" indicate?", "o": ["The radiologist has verified the report", "The examination request has been created", "Image acquisition has finished", "The patient has been discharged"], "c": "C", "s": "Mid Term"}, {"n": 27, "q": "CT scan is completed, but the images are not available. What might be the problem?", "o": ["Scheduling delay", "Image transfer or matching problem", "Patient registration is incomplete", "Report verification is complete"], "c": "B", "s": "Mid Term"}, {"n": 28, "q": "Which field links the Report Table to the Study Table?", "o": ["PatientName", "OrderDateTime", "AccessionNumber", "ReferringPhysicianID"], "c": "C", "s": "Mid Term"}, {"n": 29, "q": "Which factor should be considered when scheduling radiology examinations?", "o": ["Clinical priority", "Required preparation", "Available staff and equipment", "All of the above"], "c": "D", "s": "Mid Term"}, {"n": 30, "q": "In an HL7 ADT message, which segment contains patient identity information?", "o": ["MSH", "PID", "PV1", "RIS"], "c": "B", "s": "Mid Term"}, {"n": 31, "q": "A single patient has two separate medical records. This is called:", "o": ["Overlay", "Duplicate record", "Exact matching", "Scheduling"], "c": "B", "s": "Mid Term"}, {"n": 32, "q": "What does the HL7 ADT A40 event indicate?", "o": ["Outpatient registration", "Patient admission", "Updating a name", "Merging duplicate patient records"], "c": "D", "s": "Mid Term"}, {"n": 33, "q": "Which layer of the RIS architecture is responsible for managing orders and scheduling rules?", "o": ["Presentation Layer", "Application Layer", "Data Layer", "Imaging Layer"], "c": "B", "s": "Mid Term"}, {"n": 34, "q": "Which system is mainly responsible for storing and retrieving medical images?", "o": ["HIS", "RIS", "PACS", "ECG"], "c": "C", "s": "Mid Term"}, {"n": 35, "q": "What does MPPS stand for?", "o": ["Medical Patient Processing System", "Modality Performed Procedure Step", "Medical Picture Processing Software", "Modality Patient Preparation System Radiology Information System (RIS)"], "c": "B", "s": "Mid Term"}, {"n": 36, "q": "What is the main function of a Radiology Information System (RIS)?", "o": ["Storing laboratory results only", "Managing radiology orders, scheduling, and reports", "Storing all hospital financial records", "Processing CT images"], "c": "B", "s": "Radiology Information System (RIS)"}, {"n": 37, "q": "Which system is primarily responsible for storing and retrieving medical images?", "o": ["HIS", "RIS", "PACS", "LIS"], "c": "C", "s": "Radiology Information System (RIS)"}, {"n": 38, "q": "Which layer of the three-tier architecture provides worklist clients and web portals?", "o": ["Data Layer", "Application Layer", "Presentation Layer", "Integration Layer"], "c": "C", "s": "Radiology Information System (RIS)"}, {"n": 39, "q": "Which of the following is the main responsibility of the Application Layer?", "o": ["Storing patient records", "Managing orders and scheduling rules", "Displaying images only", "Archiving medical images"], "c": "B", "s": "Radiology Information System (RIS)"}, {"n": 40, "q": "What is the main function of the Data Layer?", "o": ["Displaying the user interface", "Managing examination priorities", "Storing patient, order, study, and report data", "Sending images to the radiologist"], "c": "C", "s": "Radiology Information System (RIS)"}, {"n": 41, "q": "What is the primary role of an Interface/Integration Engine?", "o": ["Creating radiology images", "Routing and transforming messages between healthcare systems", "Performing patient examinations", "Writing radiology reports"], "c": "B", "s": "Radiology Information System (RIS)"}, {"n": 42, "q": "Which system is mainly responsible for laboratory orders and results?", "o": ["PACS", "RIS", "LIS", "VNA"], "c": "C", "s": "Radiology Information System (RIS)"}, {"n": 43, "q": "What does VNA stand for?", "o": ["Virtual Network Application", "Vendor-Neutral Archive", "Visual Network Access", "Verified Network Archive"], "c": "B", "s": "Radiology Information System (RIS)"}, {"n": 44, "q": "Which statement correctly describes the IHE framework?", "o": ["It creates completely new communication standards.", "It replaces HL7 and DICOM.", "It defines how existing standards are used together.", "It is used only for image storage."], "c": "C", "s": "Radiology Information System (RIS)"}, {"n": 45, "q": "Which IHE actor is responsible for accepting and scheduling radiology orders?", "o": ["Order Placer", "Order Filler", "Image Manager", "Acquisition Modality"], "c": "B", "s": "Radiology Information System (RIS)"}, {"n": 46, "q": "Which system usually performs the role of the Order Filler?", "o": ["HIS", "PACS", "RIS", "LIS"], "c": "C", "s": "Radiology Information System (RIS)"}, {"n": 47, "q": "In the RIS database, which field is used as the Primary Key in the Patient table?", "o": ["FirstName", "DOB", "MRN", "Sex"], "c": "C", "s": "Radiology Information System (RIS)"}, {"n": 48, "q": "What is the relationship between the Patient table and the Order table?", "o": ["They are unrelated.", "They are linked through MRN.", "They are linked through ReportID.", "They are linked through ModalityType."], "c": "B", "s": "Radiology Information System (RIS)"}, {"n": 49, "q": "Why is the Accession Number important in radiology?", "o": ["It identifies the radiologist's username.", "It links images to the correct RIS order and patient.", "It replaces the patient's date of birth.", "It identifies the hospital department only."], "c": "B", "s": "Radiology Information System (RIS)"}, {"n": 50, "q": "What is a possible consequence of an RIS server outage?", "o": ["Radiology scheduling and worklist availability may be affected.", "CT images are automatically deleted.", "All hospital systems stop permanently.", "Patient identification is no longer require HL7, MWL and MPPS"], "c": "A", "s": "Radiology Information System (RIS)"}, {"n": 51, "q": "Which HL7 message is commonly used for patient registration?", "o": ["ORM", "ORU", "ADT", "MPPS"], "c": "C", "s": "HL7, MWL and MPPS"}, {"n": 52, "q": "Which message is commonly used for radiology order management?", "o": ["ORM", "ADT", "MWL", "C-STORE"], "c": "A", "s": "HL7, MWL and MPPS"}, {"n": 53, "q": "Which DICOM service allows an imaging modality to query scheduled examinations?", "o": ["MPPS", "MWL", "C-STORE", "ORU"], "c": "B", "s": "HL7, MWL and MPPS"}, {"n": 54, "q": "What does MPPS stand for?", "o": ["Medical Patient Processing System", "Modality Performed Procedure Step", "Modality Patient Processing Service", "Medical Procedure Patient Status"], "c": "B", "s": "HL7, MWL and MPPS"}, {"n": 55, "q": "Which system originates the MPPS message?", "o": ["HIS", "RIS", "Acquisition Modality", "LIS"], "c": "C", "s": "HL7, MWL and MPPS"}, {"n": 56, "q": "What does the MPPS status IN PROGRESS indicate?", "o": ["The report has been verified.", "The examination has started.", "The examination has been cancelled.", "The patient has been discharged."], "c": "B", "s": "HL7, MWL and MPPS"}, {"n": 57, "q": "What does MPPS COMPLETED indicate?", "o": ["The radiologist has approved the report.", "Image acquisition has been completed.", "The patient has left the hospital.", "The order has been deleted."], "c": "B", "s": "HL7, MWL and MPPS"}, {"n": 58, "q": "Which statement about MPPS is correct?", "o": ["It is manually entered only by the radiologist.", "It originates from the imaging modality.", "It is used only for patient registration.", "It replaces the RIS database."], "c": "B", "s": "HL7, MWL and MPPS"}, {"n": 59, "q": "Which system manages the Order Status state machine?", "o": ["RIS", "PACS only", "HIS only", "Modality only"], "c": "A", "s": "HL7, MWL and MPPS"}, {"n": 60, "q": "Which of the following represents the correct Order Status sequence?", "o": ["Scheduled → Verified → Started → Ordered", "Ordered → Scheduled → In Process → Completed → Discontinued", "In Progress → Verified → Scheduled", "Completed → Ordered → Started Computed Radiography (CR)"], "c": "B", "s": "HL7, MWL and MPPS"}, {"n": 61, "q": "The image stored on the Imaging Plate immediately after X-ray exposure is called:", "o": ["Digital image", "Latent image", "Printed image", "Processed image"], "c": "B", "s": "Computed Radiography (CR)"}, {"n": 62, "q": "Which phenomenon is responsible for light emission from the Imaging Plate during laser scanning?", "o": ["Fluorescence", "Photostimulated Luminescence", "Optical density", "Background removal"], "c": "B", "s": "Computed Radiography (CR)"}, {"n": 63, "q": "What is the function of the CR Reader?", "o": ["To produce X-rays", "To store patient data only", "To extract and convert the image into digital form", "To print conventional films only"], "c": "C", "s": "Computed Radiography (CR)"}, {"n": 64, "q": "Which component is responsible for enhancing image display using Look-Up Tables (LUTs)?", "o": ["Cassette", "Image Processor", "Collimator", "Imaging Plate"], "c": "B", "s": "Computed Radiography (CR)"}, {"n": 65, "q": "How is the Imaging Plate prepared for reuse after image reading?", "o": ["By chemical processing", "By additional X-ray exposure", "By bright light exposure", "By laser printing"], "c": "C", "s": "Computed Radiography (CR)"}, {"n": 66, "q": "Which statement best describes the dynamic range of CR systems?", "o": ["It allows handling a wide range of exposure levels", "It prevents all exposure errors", "It eliminates image processing", "It makes the plate disposable"], "c": "A", "s": "Computed Radiography (CR)"}, {"n": 67, "q": "In Example I of dynamic range handling, the Imaging Plate receives:", "o": ["Low exposure within a wide range", "High exposure within a narrow range", "Low exposure within a narrow range", "High exposure within a wide range"], "c": "B", "s": "Computed Radiography (CR)"}, {"n": 68, "q": "What is the optical density range mentioned in Example I?", "o": ["1–50", "10³–10⁴", "0.2–2.8", "0.1–1.0"], "c": "C", "s": "Computed Radiography (CR)"}, {"n": 69, "q": "In conventional screen/film systems, underexposure may result in:", "o": ["A darker image with no detail loss", "A lighter image with possible loss of details", "Automatic correction of exposure", "Full use of the optical density range"], "c": "B", "s": "Computed Radiography (CR)"}, {"n": 70, "q": "Background Removal in CR is mainly used to:", "o": ["Increase radiation exposure", "Remove the diagnostic anatomical region", "Eliminate unexposed non-diagnostic areas", "Erase the latent image from the plate"], "c": "C", "s": "Computed Radiography (CR)"}, {"n": 71, "q": "Which statement best describes Quality Assurance (QA) in radiology", "o": ["A single test of detector resolution", "A method of storing image", "A process limited to repairing broken equipment", "A comprehensive program of planned activities Describe the principle of operation of a Computed Radiography (CR) system, starting from X-ray 1. The Imaging Plate is placed inside a cassette. 2. X-ray exposure produces a latent image on the plate. 3. The plate is scanned by a laser beam inside the CR Reader. 4. The plate emits light through Photostimulated Luminescence 5. (PSL). 6. Light photons are converted into electrical signals. 7. Electrical signals are converted into digital signals. 8. The final image is processed and displayed on a monitor. 9. Bright light erases the stored image, allowing reuse Revision"], "c": "D", "s": "Computed Radiography (CR)"}, {"n": 72, "q": "Which system is designed to manage administrative and clinical information in radiology departments?", "o": ["PACS", "RIS", "HIS", "CR"], "c": "B", "s": "Revision"}, {"n": 73, "q": "Which system is responsible for storing and retrieving medical images?", "o": ["RIS", "PACS", "HIS", "QA"], "c": "B", "s": "Revision"}, {"n": 74, "q": "HIS contains:", "o": ["Only radiology patient data", "The complete medical record of the patient", "Only images of patients", "Only scheduling information"], "c": "B", "s": "Revision"}, {"n": 75, "q": "A major function of RIS is:", "o": ["Image processing", "Patient and exam data management", "Radiation dose monitoring only", "Image storage"], "c": "B", "s": "Revision"}, {"n": 76, "q": "Which of the following is NOT a function of RIS?", "o": ["Scheduling radiology exams", "Linking reports to images", "Managing patient demographics", "Image reconstruction"], "c": "D", "s": "Revision"}, {"n": 77, "q": "RIS helps in:", "o": ["Patient registration", "Exam scheduling", "Tracking workflow", "All of the above"], "c": "D", "s": "Revision"}, {"n": 78, "q": "What does PACS stand for?", "o": ["Picture Archiving and Communication System", "Patient Analysis and Communication Software", "Picture Allocation and Computing System", "Public Access Communication Server"], "c": "A", "s": "Revision"}, {"n": 79, "q": "Which of the following is NOT a component of PACS?", "o": ["Imaging modalities", "PACS server", "Billing software", "Workstations"], "c": "C", "s": "Revision"}, {"n": 80, "q": "One of the main benefits of PACS is:", "o": ["Increased paper usage", "Remote access to images", "Manual image handling", "Longer turnaround time"], "c": "B", "s": "Revision"}, {"n": 81, "q": "Which standard is used to transfer medical images from an imaging device to PACS?", "o": ["ADT A40", "DICOM", "PV1", "MRN"], "c": "B", "s": "Revision"}, {"n": 82, "q": "Which PACS component is used by radiologists to view and interpret images?", "o": ["Viewing workstation", "Registration desk", "Appointment book", "Admission form"], "c": "A", "s": "Revision"}, {"n": 83, "q": "What does MRN stand for?", "o": ["Medical Report Number", "Medical Record Number", "Magnetic Resonance Number", "Medical Radiology Network"], "c": "B", "s": "Revision"}, {"n": 84, "q": "Which layer of the RIS architecture is responsible for managing orders and scheduling rules?", "o": ["Presentation Layer", "Application Layer", "Data Layer", "Imaging Layer"], "c": "B", "s": "Revision"}, {"n": 85, "q": "What is the primary key in the Study Table?", "o": ["MRN", "OrderID", "ReportID", "AccessionNumber"], "c": "D", "s": "Revision"}, {"n": 86, "q": "What are the tiny squares that make up a digital 2-D image called?", "o": ["Matrices", "Voxels", "Pixels", "Coordinates"], "c": "C", "s": "Revision"}, {"n": 87, "q": "What is the primary purpose of the DICOM standard?", "o": ["To compress images only.", "To exchange textual data in healthcare (like HL7).", "To ensure interoperability among medical imaging devices (CT, MRI, Ultrasound, X-ray).", "To store only textual patient information."], "c": "C", "s": "Revision"}, {"n": 88, "q": "Which DICOM Service is used to test connectivity between two systems?", "o": ["C-STORE", "C-FIND", "C-MOVE", "C-ECHO"], "c": "D", "s": "Revision"}, {"n": 89, "q": "What is a key benefit of having Metadata in a DICOM file?", "o": ["Reducing the file size.", "Supporting digital signatures.", "It allows for search, query, and retrieval without opening the image.", "It provides 128 bytes for the Preamble."], "c": "C", "s": "Revision"}, {"n": 90, "q": "Which component of a DICOM file is always 'DICM' and is 4 bytes in size?", "o": ["Preamble", "Data Element", "DICOM Prefix", "SOP Class"], "c": "C", "s": "Revision"}, {"n": 91, "q": "A key advantage of 2-D imaging is that it:", "o": ["Provides full depth (Z-axis) information.", "Has a lower radiation dose than 3-D scans.", "Eliminates the problem of overlapping structures.", "Is best for complex anatomical analysis."], "c": "B", "s": "Revision"}];
+var PRAISE_OK = ["عاش جدًا! 👏", "الله ينور!", "برافو عليك!", "كمل بنفس القوة!", "واصل التألق!", "إجابة ممتازة!", "إيه الجمال ده!", "شغل عالي جدًا!", "كده تمام!", "الله عليك!", "إجابة في الجون!", "عاش التركيز!", "مستوى رائع!", "كده أنت في السليم!", "إبداع والله!", "إجابة مظبوطة 100%!", "استمر في التميز!", "عظمة على عظمة!", "كده الكلام!", "أداء ممتاز!", "إجابة ولا غلطة!", "كل مرة أحسن من اللي قبلها!", "برافو، تركيز عالي!", "الله يزيدك علمًا!", "خطوة ممتازة!", "كده الامتحان بيصعب عليك!", "شطارة وتركيز!", "إجابة تستحق التصفيق!", "كمل، الأداء تحفة!", "مفيش كلام على المستوى ده!", "عاش الاجتهاد!", "إجابة احترافية!", "تقدم ملحوظ جدًا!", "يا سلام على الفهم!", "استمر، أنت على الطريق الصح!", "نجاح وراء نجاح!", "إجابة تفتح النفس!", "كده أنت بتبدع!", "ممتاز جدًا، اللي بعده!", "تركيز في أعلى مستوى!", "الله يفتح عليك!", "كل سؤال وأنت أقوى!", "أداء يشرف!", "إيه الثقة دي!", "شغل متقن جدًا!", "إجابة نموذجية!", "استمر بنفس الحماس!", "كده مفيش خوف من الامتحان!", "مستوى يستحق التقدير!", "عاش، النجاح قرب جدًا! ❤️"];
+var PRAISE_NO = ["ولا يهمك خالص!", "حصل خير، كمل!", "بسيطة جدًا!", "عادي، كلنا بنتعلم!", "لسه الفرصة موجودة!", "متخليش سؤال يحبطك!", "المرة الجاية هتكون صح!", "ولا كأن حاجة حصلت!", "الغلط جزء من التعلم!", "كمل بنفس الحماس!", "مش نهاية الدنيا!", "خدها فرصة للتعلم!", "السؤال الجاي أحسن بإذن الله!", "متفقدش الثقة!", "كل محاولة بتفرق!", "بسيطة، تتعوض!", "لسه المشوار مكمل!", "المهم الاستمرار!", "مفيش حد بيصيب كل مرة!", "ركز في اللي جاي!", "الغلطة دي هتثبت المعلومة!", "مفيش داعي للإحباط!", "كلنا بنغلط عادي!", "لسه فيه فرص كتير!", "متقفش عند السؤال ده!", "المهم إن فيه محاولة!", "الإجابة دي مش مقياس للمستوى!", "الجاي أحسن بإذن الله!", "خد نفس وابدأ من جديد!", "الغلطة مش معناها الفشل!", "كل سؤال بيزود الخبرة!", "متديش للغلطة أكبر من حجمها!", "المحاولة الجاية فرصة جديدة!", "مفيش نجاح من غير تعب!", "لسه الأمل موجود!", "استمر، النتيجة تستاهل!", "مش لازم كل حاجة تيجي من أول مرة!", "اتعلم من الغلطة وكمل!", "أنت في رحلة تعلم، مش سباق!", "كل غلطة بتقربك من الصح!", "متخليش الإحباط يكسب!", "المهم عدم الاستسلام!", "لسه فيه أسئلة تانية!", "عادي جدًا، حصل خير!", "مفيش خسارة في التعلم!", "ركز، الفرصة الجاية مستنياك!", "الغلطة دي مش هتوقف المشوار!", "استمر، التقدم محتاج صبر!", "كل محاولة أقوى من الاستسلام!", "متستسلمش، النجاح لسه قدامك! ❤️"];
+var MILESTONE = {"3": ["تلاتة على التوالي يا وحش", "تلاتة ورا بعض كده تمام", "تلاتة صح ورا بعض عاش"], "5": ["خمسة على التوالي جامد والله", "خمسة ورا بعض يا معلم", "خمسة صح ورا بعض ماشي صح"], "10": ["عشرة على التوالي إنت أسطورة", "عشرة ورا بعض مفيش زيك", "عشرة صح ورا بعض ده كلام الكبار"]};
+/* ---------- basics ---------- */
+var LETTERS = ["A","B","C","D"];
+var TOTAL = BANK.length;
+var SECTIONS = (function(){
+  var seen = {}, out = [];
+  for (var i = 0; i < BANK.length; i++){
+    var s = BANK[i].s;
+    if (!seen[s]){ seen[s] = 1; out.push(s); }
+  }
+  return out;
+})();
+
+var idx = 0, answers = [], correctCount = 0, wrongCount = 0, combo = 0, bestCombo = 0;
+var comboHideTimer = null, toastTimer = null, busy = false;
+
+function $(id){ return document.getElementById(id); }
+var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- phrase picking ---------- */
+var lastOk = -1, lastNo = -1, lastMilestone = {};
+
+function pickIndex(pool, last){
+  if (pool.length < 2 || last < 0) return Math.floor(Math.random() * pool.length);
+  var i = Math.floor(Math.random() * (pool.length - 1));
+  if (i >= last) i++;
+  return i;
+}
+
+function praiseEl(text){
+  var s = document.createElement("span");
+  s.className = "praise";
+  s.setAttribute("dir", "rtl");
+  s.setAttribute("lang", "ar");
+  s.textContent = text;
+  return s;
+}
+
+/* ---------- flying particles ---------- */
+var fx = $("fx");
+function burst(x, y, kind, count){
+  if (REDUCED) return;
+  var n = count || 16;
+  for (var i = 0; i < n; i++){
+    var s = document.createElement("span");
+    var ang = (Math.PI * 2 * i) / n + Math.random() * 0.5;
+    var dist = 42 + Math.random() * 92;
+    s.className = "spark" + (kind === "ok" ? " g" : "");
+    s.style.left = x + "px";
+    s.style.top = y + "px";
+    s.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(1) + "px");
+    s.style.setProperty("--dy", (Math.sin(ang) * dist - 26).toFixed(1) + "px");
+    s.style.setProperty("--d", (620 + Math.random() * 520).toFixed(0) + "ms");
+    s.style.animationDelay = (Math.random() * 70).toFixed(0) + "ms";
+    fx.appendChild(s);
+    (function(el){ setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 1500); })(s);
+  }
+}
+
+function burstFrom(el, kind, count){
+  if (!el || REDUCED) return;
+  var r = el.getBoundingClientRect();
+  burst(r.left + r.width / 2, r.top + r.height / 2, kind, count);
+}
+
+/* slow drifting motes in the background */
+(function(){
+  var host = $("motes");
+  if (!host || REDUCED) return;
+  for (var i = 0; i < 14; i++){
+    var m = document.createElement("span");
+    var size = 1.5 + Math.random() * 3.2;
+    m.className = "mote";
+    m.style.width = size.toFixed(1) + "px";
+    m.style.height = size.toFixed(1) + "px";
+    m.style.left = (Math.random() * 100).toFixed(1) + "%";
+    m.style.top = (60 + Math.random() * 60).toFixed(1) + "%";
+    m.style.setProperty("--mx", (Math.random() * 90 - 45).toFixed(0) + "px");
+    m.style.animationDuration = (13 + Math.random() * 16).toFixed(1) + "s";
+    m.style.animationDelay = (-Math.random() * 22).toFixed(1) + "s";
+    m.style.opacity = (0.25 + Math.random() * 0.5).toFixed(2);
+    host.appendChild(m);
+  }
+})();
+
+/* ---------- sound (Web Audio only, no files, no network) ---------- */
+var AC = null, master = null, soundOn = true;
+
+function audioCtx(){
+  if (!AC){
+    var Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return null;
+    try { AC = new Ctor(); } catch (e){ AC = null; return null; }
+    master = AC.createGain();
+    master.gain.value = 0.5;
+    master.connect(AC.destination);
+  }
+  if (AC.state === "suspended" && AC.resume){ try { AC.resume(); } catch (e){} }
+  return AC;
+}
+
+function blip(freq, at, dur, type, peak, glideTo){
+  if (!AC || !master) return;
+  var t = AC.currentTime + at;
+  var osc = AC.createOscillator();
+  var g = AC.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  if (glideTo) osc.frequency.exponentialRampToValueAtTime(glideTo, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(g);
+  g.connect(master);
+  osc.start(t);
+  osc.stop(t + dur + 0.03);
+}
+
+function sfxClick(){ if (!soundOn || !audioCtx()) return; blip(1200, 0, 0.04, "triangle", 0.07, 760); }
+function sfxOk(){ if (!soundOn || !audioCtx()) return; blip(783.99, 0.02, 0.11, "sine", 0.14); blip(1174.66, 0.10, 0.20, "sine", 0.12); }
+function sfxNo(){ if (!soundOn || !audioCtx()) return; blip(392, 0.02, 0.14, "sine", 0.13); blip(293.66, 0.11, 0.22, "sine", 0.11); }
+
+function sfxMilestone(step){
+  if (!soundOn || !audioCtx()) return;
+  var base = 523.25;
+  var seq = step >= 10 ? [0, 2, 4, 7, 9, 12, 16, 19]
+          : step >= 5  ? [0, 4, 7, 12, 16]
+          :              [0, 4, 7, 12];
+  var gap = step >= 10 ? 0.075 : 0.09;
+  var len = step >= 10 ? 0.16 : 0.13;
+  blip(130.81, 0, 0.18, "sine", 0.16);
+  for (var i = 0; i < seq.length; i++){
+    blip(base * Math.pow(2, seq[i] / 12), 0.02 + i * gap, len, "triangle", 0.1, null);
+  }
+  if (step >= 10) blip(2093, 0.02 + seq.length * gap, 0.3, "sine", 0.09, null);
+}
+
+/* ---------- start screen chips ---------- */
+(function(){
+  var box = $("secList");
+  for (var i = 0; i < SECTIONS.length; i++){
+    var name = SECTIONS[i], count = 0;
+    for (var j = 0; j < BANK.length; j++) if (BANK[j].s === name) count++;
+    var el = document.createElement("span");
+    el.className = "chip";
+    el.style.setProperty("--i", i);
+    el.appendChild(document.createTextNode(name + " "));
+    var b = document.createElement("b");
+    b.textContent = count;
+    el.appendChild(b);
+    box.appendChild(el);
+  }
+  $("pillCount").textContent = "0 / " + TOTAL;
+  $("resScore").parentNode.querySelector(".small").textContent = "out of " + TOTAL;
+})();
+
+/* ---------- round state ---------- */
+var mode = "main";        /* "main" first pass | "repeat" clearing rounds */
+var round = 0;
+var pool = [];            /* BANK indices still to clear in this round */
+var poolIdx = 0;
+var carry = [];           /* indices answered wrong in this round */
+var roundAns = {};        /* BANK index -> letter chosen this round */
+var cleared = 0;
+var repeatAnswers = 0;
+var roundsTaken = 0;
+var missedIdx = [];
+
+function currentAnswer(){
+  if (mode === "repeat") return Object.prototype.hasOwnProperty.call(roundAns, idx) ? roundAns[idx] : null;
+  return answers[idx];
+}
+
+/* ---------- top bar ---------- */
+function setQuizChrome(on, m){
+  var main = !!on && m !== "repeat";
+  var rep = !!on && m === "repeat";
+  $("pillCount").hidden = !main;
+  $("pillC").hidden = !main;
+  $("pillW").hidden = !main;
+  $("pillRound").hidden = !rep;
+  $("pillLeft").hidden = !rep;
+  $("pillCleared").hidden = !rep;
+  $("progWrap").hidden = !on;
+  $("homeBtn").hidden = !on;
+  if (!on) hideCombo(true);
+}
+
+function updateBar(){
+  if (mode === "repeat"){
+    $("pillRound").textContent = "Round " + round;
+    $("pillLeft").textContent = Math.max(0, pool.length - poolIdx) + " left";
+    $("pillCleared").textContent = cleared + " cleared";
+    var p = pool.length ? Math.round(poolIdx / pool.length * 100) : 100;
+    $("fill").style.width = p + "%";
+    return;
+  }
+  var answered = 0;
+  for (var i = 0; i < answers.length; i++) if (answers[i] !== null) answered++;
+  var pct = Math.round(answered / TOTAL * 100);
+  $("pillCount").textContent = answered + " / " + TOTAL;
+  $("pillC").innerHTML = "&#10003; " + correctCount;
+  $("pillW").innerHTML = "&#10007; " + wrongCount;
+  $("fill").style.width = pct + "%";
+}
+
+function showCombo(n){
+  var p = $("comboPill");
+  if (comboHideTimer){ clearTimeout(comboHideTimer); comboHideTimer = null; }
+  p.hidden = false;
+  p.classList.remove("out");
+  $("comboNum").textContent = n;
+  p.classList.remove("bump");
+  void p.offsetWidth;
+  p.classList.add("bump");
+  if (n >= 3 && !REDUCED){
+    var r = p.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, "warm", 10);
+  }
+}
+
+function hideCombo(instant){
+  var p = $("comboPill");
+  if (p.hidden) return;
+  p.classList.remove("bump");
+  if (instant){ p.hidden = true; p.classList.remove("out"); return; }
+  p.classList.add("out");
+  if (comboHideTimer) clearTimeout(comboHideTimer);
+  comboHideTimer = setTimeout(function(){
+    p.hidden = true;
+    p.classList.remove("out");
+    comboHideTimer = null;
+  }, 430);
+}
+
+function hideToast(){
+  var t = $("toast");
+  if (t.hidden) return;
+  if (toastTimer){ clearTimeout(toastTimer); toastTimer = null; }
+  t.classList.add("hide");
+  toastTimer = setTimeout(function(){
+    t.hidden = true;
+    t.classList.remove("hide");
+    toastTimer = null;
+  }, 360);
+}
+
+function showToast(step, line){
+  var t = $("toast");
+  if (toastTimer){ clearTimeout(toastTimer); toastTimer = null; }
+  $("toastNum").innerHTML = "&times;" + step;
+  $("toastLine").textContent = line;
+  t.hidden = false;
+  t.classList.remove("hide");
+  var card = t.querySelector(".toast-card");
+  var fresh = card.cloneNode(true);
+  card.parentNode.replaceChild(fresh, card);
+  burstFrom(fresh, "warm", 18);
+  toastTimer = setTimeout(function(){ hideToast(); }, 2100);
+}
+
+/* ---------- round banner ---------- */
+var roundNoteTimer = null;
+function showRoundNote(text){
+  var el = $("roundNote");
+  if (!el) return;
+  if (roundNoteTimer){ clearTimeout(roundNoteTimer); roundNoteTimer = null; }
+  el.textContent = text;
+  el.hidden = false;
+  el.style.animation = "none";
+  void el.offsetWidth;
+  el.style.animation = "";
+  roundNoteTimer = setTimeout(function(){
+    el.hidden = true;
+    roundNoteTimer = null;
+  }, REDUCED ? 1200 : 2700);
+}
+
+/* ---------- question ---------- */
+function render(){
+  var q = BANK[idx];
+  $("secTag").textContent = q.s;
+  $("qCount").textContent = (mode === "repeat")
+    ? "Round " + round + " \u00b7 " + (poolIdx + 1) + " of " + pool.length
+    : "Question " + (idx + 1) + " of " + TOTAL;
+  $("qText").textContent = q.q;
+
+  var box = $("opts");
+  box.innerHTML = "";
+  for (var i = 0; i < LETTERS.length; i++){
+    var k = LETTERS[i];
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt";
+    b.style.setProperty("--i", i);
+    b.setAttribute("data-k", k);
+    var badge = document.createElement("span");
+    badge.className = "badge";
+    badge.textContent = k;
+    var txt = document.createElement("span");
+    txt.className = "otxt";
+    txt.textContent = q.o[i];
+    b.appendChild(badge);
+    b.appendChild(txt);
+    b.addEventListener("click", makePick(k));
+    box.appendChild(b);
+  }
+
+  var fb = $("feedback");
+  var a = currentAnswer();
+  if (a !== null){
+    paint(a, true);
+  } else {
+    fb.hidden = true;
+    fb.className = "feedback";
+    fb.textContent = "";
+    $("nextBtn").hidden = true;
+  }
+
+  var card = $("qCard");
+  card.classList.remove("enter");
+  void card.offsetWidth;
+  card.classList.add("enter");
+  var t = $("qText");
+  t.style.animation = "none";
+  void t.offsetWidth;
+  t.style.animation = "";
+  window.scrollTo(0, 0);
+}
+
+function makePick(k){ return function(){ answer(k); }; }
+
+function paint(chosen, replay){
+  var q = BANK[idx];
+  var btns = document.querySelectorAll("#opts .opt");
+  for (var i = 0; i < btns.length; i++){
+    var b = btns[i];
+    var k = b.getAttribute("data-k");
+    b.disabled = true;
+    if (k === q.c) b.classList.add("correct");
+    else if (k === chosen) b.classList.add("wrong");
+    else b.classList.add("dim");
+  }
+  var fb = $("feedback");
+  fb.hidden = false;
+  fb.textContent = "";
+  if (chosen === q.c){
+    fb.className = "feedback ok";
+    if (!replay){
+      lastOk = pickIndex(PRAISE_OK, lastOk);
+      fb.appendChild(praiseEl(PRAISE_OK[lastOk]));
+    }
+  } else {
+    fb.className = "feedback no";
+    if (!replay){
+      lastNo = pickIndex(PRAISE_NO, lastNo);
+      fb.appendChild(praiseEl(PRAISE_NO[lastNo]));
+    }
+  }
+  var nx = $("nextBtn");
+  nx.hidden = false;
+  if (mode === "repeat") nx.textContent = (poolIdx === pool.length - 1) ? "Finish round" : "Next question";
+  else nx.textContent = (idx === TOTAL - 1) ? "See results" : "Next question";
+}
+
+function answer(k){
+  if (currentAnswer() !== null || busy) return;
+  var q = BANK[idx];
+
+  if (mode === "repeat"){
+    roundAns[idx] = k;
+    repeatAnswers++;
+    if (k === q.c) cleared++;
+    else carry.push(idx);
+  } else {
+    answers[idx] = k;
+    if (k === q.c) correctCount++;
+    else wrongCount++;
+  }
+
+  if (k === q.c){
+    combo++;
+    if (combo > bestCombo) bestCombo = combo;
+    paint(k, false);
+    updateBar();
+    var fbEl = $("feedback");
+    setTimeout(function(){ burstFrom(fbEl, "ok", 18); }, 120);
+    if (combo >= 2) showCombo(combo);
+    if (MILESTONE[combo]){
+      var mp = MILESTONE[combo];
+      var li = pickIndex(mp, lastMilestone[combo] === undefined ? -1 : lastMilestone[combo]);
+      lastMilestone[combo] = li;
+      showToast(combo, mp[li]);
+      sfxMilestone(combo);
+    } else {
+      sfxOk();
+    }
+  } else {
+    var had = combo;
+    combo = 0;
+    paint(k, false);
+    updateBar();
+    if (had >= 2) hideCombo(false);
+    if (had > 0) hideToast();
+    sfxNo();
+    var wrongBtn = document.querySelector('#opts .opt.wrong');
+    if (wrongBtn){
+      var r = wrongBtn.getBoundingClientRect();
+      for (var i = 0; i < 8; i++){
+        var s = document.createElement("span");
+        s.className = "spark dust";
+        s.style.left = (r.left + 18 + Math.random() * (r.width - 36)) + "px";
+        s.style.top = (r.top + r.height / 2) + "px";
+        s.style.setProperty("--dx", (Math.random() * 40 - 20).toFixed(0) + "px");
+        s.style.setProperty("--dy", (-18 - Math.random() * 26).toFixed(0) + "px");
+        s.style.setProperty("--d", (520 + Math.random() * 300).toFixed(0) + "ms");
+        fx.appendChild(s);
+        (function(el){ setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 1000); })(s);
+      }
+    }
+  }
+
+  var fbNow = $("feedback");
+  if (fbNow.getBoundingClientRect().bottom > window.innerHeight - 8){
+    fbNow.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" });
+  }
+}
+
+/* ---------- moving on ---------- */
+function next(){
+  if (currentAnswer() === null || busy) return;
+  busy = true;
+  var card = $("qCard");
+  card.classList.remove("enter");
+  card.classList.add("leaving");
+  setTimeout(function(){
+    card.classList.remove("leaving");
+    if (mode === "repeat"){
+      if (poolIdx < pool.length - 1){ poolIdx++; idx = pool[poolIdx]; render(); updateBar(); }
+      else endRound();
+    } else if (idx < TOTAL - 1){
+      idx++; render();
+    } else {
+      showResults();
+    }
+    busy = false;
+  }, REDUCED ? 10 : 300);
+}
+
+/* ---------- first-pass results ---------- */
+function countUp(el, to, suffix, ms){
+  var s = suffix || "";
+  var t0 = performance.now();
+  var dur = REDUCED ? 1 : (ms || 900);
+  function step(t){
+    var p = Math.min(1, (t - t0) / dur);
+    var e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(to * e) + s;
+    if (p < 1) requestAnimationFrame(step);
+    else el.textContent = to + s;
+  }
+  requestAnimationFrame(step);
+  /* safety net: the number always lands even if frames are throttled */
+  setTimeout(function(){ el.textContent = to + s; }, dur + 500);
+}
+
+function showResults(){
+  mode = "main";
+  $("quizScreen").hidden = true;
+  $("finishScreen").hidden = true;
+  $("resultsScreen").hidden = false;
+  setQuizChrome(false);
+  hideCombo(true);
+  $("toast").hidden = true;
+
+  var pct = Math.round(correctCount / TOTAL * 100);
+  $("resScore").textContent = "0";
+  countUp($("resScore"), correctCount, "", 1000);
+  countUp($("resC"), correctCount, "", 700);
+  countUp($("resW"), wrongCount, "", 700);
+  countUp($("resP"), pct, "%", 900);
+  countUp($("resB"), bestCombo, "", 800);
+  $("resSub").textContent = correctCount + " of " + TOTAL + " correct \u00b7 best combo \u00d7" + bestCombo;
+
+  var circ = 2 * Math.PI * 60;
+  var ring = $("ringFg");
+  ring.setAttribute("stroke-dasharray", circ.toFixed(1));
+  ring.setAttribute("stroke-dashoffset", circ.toFixed(1));
+  setTimeout(function(){
+    ring.setAttribute("stroke-dashoffset", (circ * (1 - pct / 100)).toFixed(1));
+  }, 120);
+
+  var msg;
+  if (pct === 100) msg = "A perfect run. Every question in the bank answered correctly.";
+  else if (pct >= 85) msg = "Strong work. Only a few gaps left to close.";
+  else if (pct >= 70) msg = "Solid pass. Read the missed ones again before the exam.";
+  else if (pct >= 50) msg = "Halfway there. The questions below are the ones to study.";
+  else msg = "Plenty to gain here. Go through the missed questions one by one.";
+  $("resMsg").textContent = msg;
+
+  missedIdx = [];
+  for (var i = 0; i < TOTAL; i++){
+    if (answers[i] !== BANK[i].c) missedIdx.push(i);
+  }
+
+  var rev = $("review");
+  rev.innerHTML = "";
+  if (missedIdx.length === 0){
+    $("revTitle").textContent = "Nothing missed";
+    var ok = document.createElement("div");
+    ok.className = "perfect";
+    ok.textContent = "You answered all " + TOTAL + " questions correctly.";
+    rev.appendChild(ok);
+  } else {
+    $("revTitle").textContent = "Questions missed (" + missedIdx.length + ")";
+    for (var m = 0; m < missedIdx.length; m++){
+      var qi = missedIdx[m], q = BANK[qi], a = answers[qi];
+      var item = document.createElement("div");
+      item.className = "rev-item";
+      item.style.setProperty("--i", Math.min(m, 12));
+      var meta = document.createElement("div");
+      meta.className = "rmeta";
+      meta.textContent = "Q" + q.n + " \u00b7 " + q.s;
+      item.appendChild(meta);
+      var head = document.createElement("div");
+      head.className = "rq";
+      head.textContent = q.q;
+      item.appendChild(head);
+      var yours = document.createElement("span");
+      yours.className = "ra";
+      yours.textContent = "Your answer: " + (a ? a + ". " + q.o[LETTERS.indexOf(a)] : "not answered");
+      var right = document.createElement("span");
+      right.className = "rb";
+      right.textContent = "Correct: " + q.c + ". " + q.o[LETTERS.indexOf(q.c)];
+      item.appendChild(yours);
+      item.appendChild(right);
+      rev.appendChild(item);
+    }
+  }
+
+  var rb = $("repeatBtn");
+  if (missedIdx.length > 0){
+    $("repeatCnt").textContent = missedIdx.length;
+    rb.hidden = false;
+  } else {
+    rb.hidden = true;
+  }
+
+  window.scrollTo(0, 0);
+  setTimeout(function(){ burstFrom($("resScore"), "ok", 14); }, 420);
+}
+
+/* ---------- repeat stage ---------- */
+function startRepeat(){
+  if (!missedIdx.length) return;
+  mode = "repeat";
+  round = 1;
+  cleared = 0;
+  repeatAnswers = 0;
+  roundsTaken = 0;
+  carry = [];
+  roundAns = {};
+  pool = missedIdx.slice();
+  poolIdx = 0;
+  idx = pool[0];
+  combo = 0;
+  busy = false;
+  $("resultsScreen").hidden = true;
+  $("finishScreen").hidden = true;
+  $("startScreen").hidden = true;
+  $("quizScreen").hidden = false;
+  $("toast").hidden = true;
+  setQuizChrome(true, "repeat");
+  updateBar();
+  showRoundNote("Round 1 \u00b7 " + pool.length + (pool.length === 1 ? " question" : " questions") + " to clear");
+  render();
+}
+
+function endRound(){
+  roundsTaken = round;
+  if (carry.length === 0){ finishAll(); return; }
+  round++;
+  pool = carry.slice();
+  carry = [];
+  poolIdx = 0;
+  roundAns = {};
+  idx = pool[0];
+  updateBar();
+  showRoundNote("Round " + round + " \u00b7 " + pool.length + (pool.length === 1 ? " question" : " questions") + " still to clear");
+  render();
+}
+
+function finishAll(){
+  mode = "repeat";
+  pool = []; poolIdx = 0; carry = [];
+  $("quizScreen").hidden = true;
+  $("resultsScreen").hidden = true;
+  $("finishScreen").hidden = false;
+  setQuizChrome(false);
+  hideCombo(true);
+  $("toast").hidden = true;
+  $("finRounds").textContent = "0";
+  countUp($("finRounds"), roundsTaken, "", 700);
+  countUp($("finCleared"), cleared, "", 800);
+  countUp($("finAnswers"), repeatAnswers, "", 900);
+  $("finishSub").textContent = "Every question you missed is now correct. "
+    + cleared + (cleared === 1 ? " question cleared" : " questions cleared")
+    + " across " + roundsTaken + (roundsTaken === 1 ? " round." : " rounds.");
+  window.scrollTo(0, 0);
+  setTimeout(function(){ burstFrom($("finishTitle"), "ok", 24); }, 380);
+}
+
+/* ---------- navigation ---------- */
+function start(){
+  mode = "main";
+  idx = 0;
+  answers = new Array(TOTAL).fill(null);
+  correctCount = 0;
+  wrongCount = 0;
+  combo = 0;
+  bestCombo = 0;
+  lastOk = -1;
+  lastNo = -1;
+  lastMilestone = {};
+  busy = false;
+  pool = []; poolIdx = 0; carry = []; roundAns = {}; cleared = 0; repeatAnswers = 0; roundsTaken = 0; missedIdx = []; round = 0;
+  $("startScreen").hidden = true;
+  $("resultsScreen").hidden = true;
+  $("finishScreen").hidden = true;
+  $("quizScreen").hidden = false;
+  $("toast").hidden = true;
+  $("roundNote").hidden = true;
+  setQuizChrome(true, "main");
+  updateBar();
+  render();
+}
+
+function goHome(){
+  mode = "main";
+  $("quizScreen").hidden = true;
+  $("resultsScreen").hidden = true;
+  $("finishScreen").hidden = true;
+  $("startScreen").hidden = false;
+  $("toast").hidden = true;
+  $("roundNote").hidden = true;
+  setQuizChrome(false);
+  window.scrollTo(0, 0);
+}
+
+/* ---------- wiring ---------- */
+$("startBtn").addEventListener("click", start);
+$("nextBtn").addEventListener("click", next);
+$("restartBtn").addEventListener("click", start);
+$("repeatBtn").addEventListener("click", startRepeat);
+$("finRestart").addEventListener("click", start);
+$("finHome").addEventListener("click", goHome);
+$("homeBtn").addEventListener("click", goHome);
+$("homeBtn2").addEventListener("click", goHome);
+
+$("sndBtn").addEventListener("click", function(){
+  soundOn = !soundOn;
+  var b = $("sndBtn");
+  b.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  b.setAttribute("aria-label", soundOn ? "Sound on" : "Sound off");
+  $("sndTxt").textContent = soundOn ? "Sound" : "Muted";
+  if (soundOn) sfxClick();
+});
+
+document.addEventListener("pointerdown", function(){ audioCtx(); }, true);
+document.addEventListener("touchstart", function(){ audioCtx(); }, true);
+document.addEventListener("click", function(e){
+  var t = e.target;
+  while (t && t !== document && t.tagName !== "BUTTON") t = t.parentNode;
+  if (t && t.tagName === "BUTTON" && !t.disabled) sfxClick();
+}, true);
+
+document.addEventListener("keydown", function(e){
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  var onStart = !$("startScreen").hidden;
+  var onQuiz = !$("quizScreen").hidden;
+  var onRes = !$("resultsScreen").hidden;
+  var onFin = !$("finishScreen").hidden;
+
+  if (onStart){
+    if (e.key === "Enter" || e.key === " "){ e.preventDefault(); start(); }
+    return;
+  }
+  if (onFin){
+    if (e.key === "Enter"){ e.preventDefault(); start(); }
+    return;
+  }
+  if (onRes){
+    if (e.key === "Enter"){ e.preventDefault(); start(); }
+    if (e.key === "r" || e.key === "R"){ e.preventDefault(); startRepeat(); }
+    return;
+  }
+  if (!onQuiz) return;
+
+  var key = e.key.toUpperCase();
+  var letter = null;
+  if (key >= "1" && key <= "4") letter = LETTERS[parseInt(key, 10) - 1];
+  else if (LETTERS.indexOf(key) !== -1) letter = key;
+
+  if (letter){
+    if (currentAnswer() !== null) return;
+    var q = BANK[idx];
+    if (q.o[LETTERS.indexOf(letter)] !== undefined){
+      e.preventDefault();
+      answer(letter);
+    }
+    return;
+  }
+  if (e.key === "Enter" || e.key === "ArrowRight" || e.key === " "){
+    e.preventDefault();
+    next();
+  }
+});
+
+</script>
+</body>
+</html>
